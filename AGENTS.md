@@ -42,6 +42,7 @@ Pagestone is one product. Judge code, tests, docs and these rules as a whole.
 | --- | --- |
 | What Pagestone is, for whom, what it is not, what comes when | [PRODUCT.md](PRODUCT.md) |
 | The five questions a feature answers, what a pull request delivers | [PRODUCT.md](PRODUCT.md#before-building-a-feature), [PRODUCT.md](PRODUCT.md#what-a-contribution-delivers) |
+| Every network connection Pagestone makes | [docs/network-requests.md](docs/network-requests.md) |
 | Lasting decisions and their reasons | [docs/decisions/](docs/decisions/index.md), format in [0001](docs/decisions/0001-record-decisions.md) |
 | The public interface, what counts as breaking, deprecations | [docs/versioning.md](docs/versioning.md) |
 | Rules for agents and maintainers, the layout, the hard and rendering rules | this file |
@@ -59,16 +60,16 @@ These join the table with the pull requests that bring them:
 - the toolchain and its commands ([#3](https://github.com/eizedev/pagestone/issues/3))
 - the design tokens ([#4](https://github.com/eizedev/pagestone/issues/4))
 - the growth guards and their limits ([#5](https://github.com/eizedev/pagestone/issues/5))
-- the docs site ([#7](https://github.com/eizedev/pagestone/issues/7)) with the "Network requests"
-  page ([#2](https://github.com/eizedev/pagestone/issues/2))
+- the docs site ([#7](https://github.com/eizedev/pagestone/issues/7))
 - the release process ([#9](https://github.com/eizedev/pagestone/issues/9))
 
 ## Layout
 
 - `assets/` - icon, README headers (light and dark) and social preview, generated in eizedev/brand.
   Never change them here; change them there and copy them in.
-- `docs/` - the documentation: [versioning](docs/versioning.md) and the
-  [decision records](docs/decisions/index.md). The site around it comes with #7.
+- `docs/` - the documentation: [versioning](docs/versioning.md),
+  [network requests](docs/network-requests.md) and the [decision records](docs/decisions/index.md).
+  The site around it comes with #7.
 - `styles/` - Vale's project style and vocabulary.
 - `.github/` - the CI workflow, issue forms, the pull request template, CODEOWNERS, Dependabot.
 - `.claude/settings.json`, `.editorconfig`, `.gitattributes` - settings for every contributor and tool.
@@ -92,11 +93,11 @@ same checks ([CONTRIBUTING.md](CONTRIBUTING.md#what-ci-runs)).
 ## Hard rules
 
 - **Input stays contained, and Pagestone stays offline and neutral**, as
-  [PRODUCT.md's principles](PRODUCT.md#principles) 1 and 3 say. Fixed are the command `pagestone`,
-  the npm name, the `PAGESTONE_` environment prefix, the MCP tool names and the schema field names.
-  The decision record of #2 will list what an operator can rename and every connection.
-- **Every connection is listed.** A pull request that adds a connection lists it on the "Network
-  requests" page that #2 creates.
+  [PRODUCT.md's principles](PRODUCT.md#principles) 1 and 3 say.
+  [Decision 0002](docs/decisions/0002-neutral-and-offline.md) lists what an operator can rename and
+  what stays fixed.
+- **Every connection is listed.** A pull request that adds a connection lists it on
+  [network requests](docs/network-requests.md).
 - **Never weaken or delete a test to get green.** Say in the pull request whether the code or the test is wrong.
 - **A fix comes with a test that fails without it.**
 - **CI is green on the exact head** before anything is merged, dependency updates included.
