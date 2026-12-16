@@ -13,7 +13,7 @@ Source: [#2](https://github.com/eizedev/pagestone/issues/2)
 
 Private users and companies should be able to run Pagestone as if they had built it themselves,
 without the name Pagestone in front of their readers. Operators also want to run it without internet
-access ([PRODUCT.md](../../PRODUCT.md#who-it-is-for)). Both
+access ([PRODUCT.md](https://github.com/eizedev/pagestone/blob/main/PRODUCT.md#who-it-is-for)). Both
 must hold before the code exists, so that every feature checks itself against them.
 
 ## Considered Options
@@ -38,7 +38,7 @@ For the webhook of a job, whose address the caller gives:
 
 Chosen option: pivotkit's settings plus served schemas, docs in the image and a CLI display name
 from a setting. Webhooks are off by default and the operator switches them on, as the secure
-default ([PRODUCT.md, principle 2](../../PRODUCT.md#principles)); why not a list of allowed
+default ([PRODUCT.md, principle 2](https://github.com/eizedev/pagestone/blob/main/PRODUCT.md#principles)); why not a list of allowed
 addresses: reason not recorded.
 
 **An operator can replace**, each with a default that says Pagestone and links its docs:

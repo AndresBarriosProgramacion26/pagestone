@@ -60,11 +60,16 @@ jobs:
           # shellcheck disable=SC2046 # one argument per file is the intent
           vale $(git ls-files '*.md')
 
+  # The documentation site, built strictly as docs.yml publishes it.
+  docs:
+    needs: gate
+    uses: ./.github/workflows/docs-build.yml
+
   # The one required check. It runs even when a job before it failed or was skipped, and passes
   # only when every job passed: a skipped job would otherwise count as passed.
   done:
     if: always()
-    needs: [gate, vale]
+    needs: [gate, vale, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

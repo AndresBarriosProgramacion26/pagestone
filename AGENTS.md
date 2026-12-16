@@ -50,6 +50,7 @@ Pagestone is one product. Judge code, tests, docs and these rules as a whole.
 | Local checks, what CI runs, changelog entries, commits, how to record a decision | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | What a vulnerability is here and how to report it | [SECURITY.md](SECURITY.md) |
 | What changed in each release | [CHANGELOG.md](CHANGELOG.md) |
+| The docs site: pages, navigation, theme | [zensical.toml](zensical.toml), design from [eizedev/brand](https://github.com/eizedev/brand) `docs-site/` |
 | Spelling and project vocabulary of the docs | [.vale.ini](.vale.ini) and `styles/` |
 | Logo, icon, headers and social preview | [eizedev/brand](https://github.com/eizedev/brand), copied into `assets/` |
 | The plan, open work and its order | [milestones](https://github.com/eizedev/pagestone/milestones) and issues |
@@ -60,18 +61,18 @@ These join the table with the pull requests that bring them:
 - the toolchain and its commands ([#3](https://github.com/eizedev/pagestone/issues/3))
 - the design tokens ([#4](https://github.com/eizedev/pagestone/issues/4))
 - the growth guards and their limits ([#5](https://github.com/eizedev/pagestone/issues/5))
-- the docs site ([#7](https://github.com/eizedev/pagestone/issues/7))
 - the release process ([#9](https://github.com/eizedev/pagestone/issues/9))
 
 ## Layout
 
 - `assets/` - icon, README headers (light and dark) and social preview, generated in eizedev/brand.
   Never change them here; change them there and copy them in.
-- `docs/` - the documentation: [versioning](docs/versioning.md),
-  [network requests](docs/network-requests.md) and the [decision records](docs/decisions/index.md).
-  The site around it comes with #7.
+- `docs/` - the pages of the documentation site (`pagestone.eize.dev`), built with Zensical from
+  `zensical.toml`. `overrides/` adds the link preview tags, and `scripts/docs-assets.sh` copies the
+  brand images from `assets/` into `docs/assets/`, where they are not committed.
 - `styles/` - Vale's project style and vocabulary.
-- `.github/` - the CI workflow, issue forms, the pull request template, CODEOWNERS, Dependabot.
+- `.github/` - the CI and docs workflows, issue forms, the pull request template, CODEOWNERS,
+  Dependabot.
 - `.claude/settings.json`, `.editorconfig`, `.gitattributes` - settings for every contributor and tool.
 
 The source will be split into `engine`, `cli`, `server` and `mcp`. `engine` imports from none of the
@@ -81,7 +82,8 @@ later split into packages keeps `pagestone` as the package people install.
 ## Commands
 
 Before you push, run the local minimum in [CONTRIBUTING.md](CONTRIBUTING.md#check-your-change).
-Today that is Vale on the Markdown files:
+Today that is Vale on the Markdown files, and a site build for a change to the docs
+([CONTRIBUTING.md](CONTRIBUTING.md#docs-site)):
 
 ```bash
 vale $(git ls-files '*.md')
@@ -179,4 +181,4 @@ exact head ([hard rules](#hard-rules)) and an independent review ([reviews](#rev
 ## Exceptions to the repository standards
 
 None. Parts of the standard that are not built yet are open issues, not exceptions: the rest of CI
-(#6), the docs site (#7) and the release ruleset (#9).
+(#6) and the release ruleset (#9).

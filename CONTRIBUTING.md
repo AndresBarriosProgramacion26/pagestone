@@ -19,7 +19,7 @@ Thanks for helping.
 
 Pagestone has no code yet; the TypeScript toolchain comes with
 [#3](https://github.com/eizedev/pagestone/issues/3) and needs Node.js 24 or later. For the docs
-you need [Vale](https://vale.sh/docs/install).
+you need [Vale](https://vale.sh/docs/install), and [`uv`](https://docs.astral.sh/uv/) to build the site.
 
 ## Make a change
 
@@ -54,12 +54,34 @@ requests that bring them, [#3](https://github.com/eizedev/pagestone/issues/3) an
 [#5](https://github.com/eizedev/pagestone/issues/5). Heavy checks (browser, container image) will run
 in CI only.
 
+### Docs site
+
+The [documentation site](https://pagestone.eize.dev) is built with [Zensical](https://zensical.org/)
+and the shared design of [eizedev/brand](https://github.com/eizedev/brand) (`docs-site/`). CI builds
+it on every pull request, and [`docs.yml`](.github/workflows/docs.yml) publishes it from main. For a
+change to the docs, build it strictly as CI does and look at it locally, from the repository root:
+
+```bash
+./scripts/docs-assets.sh
+curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/<commit>/docs-site/site.css
+uvx zensical@<version> build --strict --clean
+uvx zensical@<version> serve
+```
+
+Take `<commit>` from the `eizedev/brand/docs-site@` line in
+[`docs-build.yml`](.github/workflows/docs-build.yml), and `<version>` from
+`docs-site/requirements.txt` at that commit. A page that is not in the `nav` of
+[`zensical.toml`](zensical.toml) is not reachable from the menu: add each new page there.
+A link from a page to a file outside `docs/`, such as `PRODUCT.md`, is a full GitHub address: the
+site only has the pages in `docs/`, and the strict build fails on such a relative link.
+
 ### What CI runs
 
 [`ci.yml`](.github/workflows/ci.yml) runs on every pull request and every push to `main`:
 
 - Vale, with the command above. The Vale release is pinned in the workflow and updated by hand, as
   its comment says: Dependabot does not see it.
+- The docs site, built strictly as it is published ([docs site](#docs-site)).
 - `done`, the one check a merge requires. It passes only when every other job passed.
 
 A pull request from Dependabot runs CI only when a maintainer adds the label `run-ci` after reading
