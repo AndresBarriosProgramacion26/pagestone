@@ -1,6 +1,6 @@
 ---
 title: Blocks
-description: The blocks a report is built from - heading, text, key figure, table and pivot - with an example of each, what Pagestone prints for it, and the errors a block can fail with.
+description: The blocks a report is built from - heading, text, key figure, table, pivot, image and SVG drawing - with an example of each, what Pagestone prints for it, and the errors a block can fail with.
 ---
 
 # Blocks
@@ -16,6 +16,8 @@ A report is a list of sections, and each section a list of blocks. A block is an
 | [`kpi`](#key-figure) | a key figure, optionally against a target |
 | [`table`](#table) | rows of a data set |
 | [`pivot`](#pivot) | a pivot table of a data set, from a pivotkit view |
+| [`image`](#image) | a picture in PNG or JPEG |
+| [`svg`](#svg-drawing) | a drawing in SVG |
 
 Two rules hold for every block:
 
@@ -276,6 +278,103 @@ that release can change what a pivot prints, and the changelog names it. The rul
   the other blocks. A pivot that needs more cells than the budget has left fails before pivotkit
   builds its table.
 
+## Image
+
+A picture you send in the block, as base64: a logo, a photo or a chart you drew yourself.
+
+```json
+{
+  "type": "image",
+  "mediaType": "image/png",
+  "content": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGNQTX79//9/AAx6BHE7f23gAAAAAElFTkSuQmCC",
+  "alt": "Company logo",
+  "width": 25
+}
+```
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `mediaType` | yes | `image/png` or `image/jpeg` |
+| `content` | yes | the file as base64, without line breaks and without a `data:` prefix |
+| `alt` | yes | what the picture shows, for readers who cannot see it; empty for a picture that only decorates |
+| `width` | no | its width in percent of the width it has room for, 1 to 100. Without it: its own size, one pixel to one CSS pixel, at most the full width. A picture taller than a page is scaled down to fit one, in its proportions |
+
+Pagestone checks the file before it places it:
+
+- Its first bytes must be those of the type in `mediaType`. A file of another type is refused, so a
+  page cannot pass as a picture. Pagestone reads only the file's header: a file broken after it
+  prints as a broken picture, without an error.
+- It may be at most 10 MiB and 25 million pixels. Pagestone reads the size from the file's header,
+  before anything decodes the picture. A full A4 page at 300 dpi has under 9 million pixels.
+- It goes into the PDF as an image with a `data:` address. Pagestone does not scale, convert or
+  compress it, and never fetches a picture from an address.
+
+Chromium decodes each picture to four bytes per pixel. One picture at the limit of 25 million
+pixels took Chromium to about 0.6 GB in a measurement on a laptop, ten different ones to about
+1 GB. The limits hold per picture. A report places at most 20 images, its image and SVG blocks
+together, as its [print budget](../concepts/limits.md#the-print-budget) says.
+
+## SVG drawing
+
+A drawing you send in the block as SVG text, such as a floor plan or a diagram from another tool.
+
+```json
+{
+  "type": "svg",
+  "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 40\"><rect width=\"120\" height=\"40\" rx=\"6\" fill=\"#2563eb\"/></svg>",
+  "alt": "Blue bar",
+  "width": 50
+}
+```
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `content` | yes | the SVG text, with a `viewBox` |
+| `alt` | yes | what the drawing shows, for readers who cannot see it; empty for a drawing that only decorates |
+| `width` | no | as for an [image](#image). Without it: the size of the `viewBox`, in CSS pixels, at most the full width |
+
+Pagestone never places your SVG in the page itself. It parses it as XML and refuses it if it holds:
+
+- a script, an event handler such as `onload`, or HTML in a `foreignObject`
+- a link or a reference to anything outside the drawing, such as `href` to an address, or a picture
+  embedded in it; send a picture as an [image block](#image) instead
+- a style that loads something, such as `@import` or `url()` to an address
+- animation, which could change the drawing after the check
+- a DOCTYPE that defines anything, such as entities
+- more than 64 levels of nesting
+- references that draw more than 50,000 elements in all, lead more than 8 referenced elements
+  deep, form a loop, or point to no element. A `use`, a mask, a clip path, a marker, a pattern or
+  a filter image draws its target again wherever it is referenced, so a few kilobytes of nested
+  references could keep Chromium busy for minutes. One level, such as a `use` in a clip path,
+  passes. A gradient counts with its stops, and may take them from another, up to 8 deep. A
+  reference in a `<style>` element counts as if it applied to every element, a gradient as if
+  every element painted its fill and stroke with the largest one
+- a marker whose content references, filters, masks or clips in its attributes
+- a marker property other than `none` on an element that draws no line, such as a group: its
+  paths would inherit it. A marker in `marker-mid`, `marker` or a style is drawn at every point of
+  its path, so its elements count once for each point; at the start or end it counts once
+- a `style` attribute with a `{`, `}`, `@` or `/*` anywhere, strings included, since a comment or
+  a rule could hide a declaration from the check, or with a custom property that holds a `url()`
+- a path in CSS, such as `d: path(...)`: write paths as attributes
+
+The check does not bound what costs time in proportion to the drawing, such as many filters or
+masks over a large area, nor what style rules reach inside the elements they reference. Such a
+drawing can take Chromium tens of seconds and much memory to print. The
+[time limit of the render](../concepts/index.md#the-time-limit-of-a-render) bounds its time, and
+the render fails with `job-timeout`.
+
+What drawing programs add beside the drawing is removed first: the XML declaration, comments, a
+DOCTYPE that only names the SVG DTD, Inkscape's editor settings and the `metadata` block. Other
+elements of a drawing program, such as Inkscape's path effects, are refused: save the drawing as
+plain SVG. A CDATA section becomes the text it holds. The drawing may be at most 2 MiB, and its
+`viewBox` at most 50,000 CSS pixels wide or high.
+
+What passes goes into the PDF as an image with a `data:` address, so even what the check missed runs
+no script and loads nothing. An image sees none of the report's fonts, so Pagestone embeds its
+bundled body font, Inter, in the drawing: text that names `font-family: Inter` prints in it. Text
+in another font prints in whatever font the server has; convert it to paths where the font
+matters. Diagrams from [Mermaid](../concepts/diagrams.md) go through the same check.
+
 ## Formats
 
 ### Number formats
@@ -319,8 +418,9 @@ never repeats a value or a column name from the data, since both can be customer
 | `block-data-missing` | the block names a data set the request does not have; validation of a request finds it first |
 | `block-column-missing` | the block names a column the data set does not have, or a total names a column the table does not show |
 | `block-value` | a value cannot be shown as the block asks, such as text in a column to add up |
+| `block-image` | an image is not the type it declares, or a drawing holds what a report does not take |
 | `block-format` | a format cannot be used, such as `currency` without a known currency code |
-| `block-too-large` | the block shows more rows, columns or cells, or makes more HTML, than its own limit, or a pivot needs more than a limit of pivotkit's |
+| `block-too-large` | the block shows more rows, columns or cells, makes more HTML, or holds a larger image or drawing than its own limit, or a pivot needs more than a limit of pivotkit's |
 | `block-view` | a pivot's view has an issue pivotkit counts as an error |
 | `block-column-case` | a pivot's data set has column names that differ only in case, which a pivot reads as one |
 

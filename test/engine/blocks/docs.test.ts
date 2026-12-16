@@ -44,4 +44,14 @@ test("every block type has an example on the blocks page that validates and rend
     "Dec 2026|5|99.73%",
     "All months|5|99.81%",
   ]);
+
+  // the picture and the drawing as images at the widths the page gives
+  assert.match(
+    shown.get("image") ?? "",
+    /<img src="data:image\/png;base64,[^"]+" alt="Company logo" style="width: 25%">/,
+  );
+  assert.match(
+    shown.get("svg") ?? "",
+    /<img src="data:image\/svg\+xml;base64,[^"]+" alt="Blue bar" style="width: 50%">/,
+  );
 });

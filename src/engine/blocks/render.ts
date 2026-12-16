@@ -13,6 +13,7 @@ import type { Block } from "../schema/types.ts";
 import { renderTextBlock } from "../text/text-block.ts";
 import type { BlockContext } from "./context.ts";
 import { renderHeading } from "./heading.ts";
+import { renderImage, renderSvg } from "./image/image.ts";
 import { renderKpi } from "./kpi.ts";
 import { BLOCK_LIMITS, checkOutput } from "./limits.ts";
 import { renderPivot } from "./pivot/pivot.ts";
@@ -29,6 +30,8 @@ const RENDERERS: Renderers = {
   kpi: renderKpi,
   table: renderTable,
   pivot: renderPivot,
+  image: renderImage,
+  svg: renderSvg,
 };
 
 /**
@@ -42,6 +45,8 @@ const COUNTS: Record<Block["type"], CountedSetting | undefined> = {
   kpi: undefined,
   table: undefined,
   pivot: undefined,
+  image: "images",
+  svg: "images",
 };
 
 /**

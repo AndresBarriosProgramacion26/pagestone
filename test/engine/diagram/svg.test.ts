@@ -2,18 +2,8 @@
 // are SVGs a taken-over drawing page could return; Mermaid itself draws none of them.
 import assert from "node:assert/strict";
 import { suite, test } from "node:test";
-import { DiagramError } from "../../../src/engine/index.ts";
 import { checkSvg, svgImage } from "../../../src/engine/diagram/svg.ts";
-
-const svg = (inner: string, attributes = "") =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120.5 40" style="max-width: 50%" ${attributes}>${inner}</svg>`;
-
-const refused = (xml: string) => {
-  assert.throws(
-    () => checkSvg(xml),
-    (error) => error instanceof DiagramError && error.code === "diagram-content",
-  );
-};
+import { refused, svg } from "./svg-cases.ts";
 
 /** Markup an image of a report does not take. */
 const MARKUP: Record<string, string> = {
@@ -78,6 +68,16 @@ const PARSER_AND_SIZE: Record<string, string> = {
     `<rect ${Array.from({ length: 50 }, (_, n) => `a${String(n)}="1"`).join(" ")}/>`.repeat(2001),
   ),
   "a size beyond any page": svg("").replace('viewBox="0 0 120.5 40"', 'viewBox="0 0 1e999 40"'),
+  // each level of uses draws the one below ten times: 10 levels are ten billion elements
+  "a use of a use": svg(
+    '<defs><rect id="l0" width="1" height="1"/>' +
+      Array.from(
+        { length: 9 },
+        (_, level) =>
+          `<g id="l${String(level + 1)}">` + `<use href="#l${String(level)}"/>`.repeat(10) + "</g>",
+      ).join("") +
+      '</defs><use href="#l9"/>',
+  ),
 };
 
 for (const [title, cases] of Object.entries({
@@ -104,7 +104,6 @@ suite("what stays", () => {
     assert.match(xml, /marker-end="url\(#m\)"/);
     assert.match(xml, /A &amp; B/);
   });
-
   test("nesting and an element count within the bounds, also with > in quoted values", () => {
     const deep = "<g>".repeat(63) + '<rect data-x="a>b"/>' + "</g>".repeat(63);
     assert.match(checkSvg(svg(deep)).xml, /<rect/);

@@ -3,6 +3,7 @@
 // (oneOf) would check every block against every schema, and the failures of a broken report would
 // grow with the number of block types.
 import { heading } from "./heading.ts";
+import { image, svg } from "./image.ts";
 import { kpi } from "./kpi.ts";
 import { pivot } from "./pivot.ts";
 import { table } from "./table.ts";
@@ -41,6 +42,8 @@ export const BLOCK_RULES: BlockRules = [
   rule(kpi),
   rule(table),
   rule(pivot),
+  rule(image),
+  rule(svg),
 ];
 
 export type BlockRules = readonly [
@@ -49,6 +52,8 @@ export type BlockRules = readonly [
   Rule<typeof kpi>,
   Rule<typeof table>,
   Rule<typeof pivot>,
+  Rule<typeof image>,
+  Rule<typeof svg>,
 ];
 
 /** The `type` of every block. */

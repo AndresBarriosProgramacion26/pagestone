@@ -7,6 +7,7 @@
 // a request and the pages of a report, come with the server configuration (#30); the size, rows
 // and columns of a data set are the data readers' (data/limits.ts), also for content inline.
 
+import { BLOCK_LIMITS, base64Length } from "../blocks/limits.ts";
 import { DATA_LIMITS } from "../data/limits.ts";
 import { LOCALE_LIMITS } from "../locale/resolve.ts";
 import { TEXT_LIMITS } from "../text/limits.ts";
@@ -50,6 +51,13 @@ export const LIMITS = Object.freeze({
   languageTag: LOCALE_LIMITS.tag,
   /** A time zone of the locale settings, in characters: the bound the locale check keeps. */
   timeZone: LOCALE_LIMITS.timeZone,
+  /** An image block's file as base64, in characters: the image byte limit (BLOCK_LIMITS). */
+  image: base64Length(BLOCK_LIMITS.imageBytes),
+  /**
+   * An SVG block's drawing, in characters: its byte limit (BLOCK_LIMITS), so the schema refuses no
+   * drawing the renderer reads. The renderer checks the bytes.
+   */
+  svg: BLOCK_LIMITS.svgBytes,
   /** The name of a template a request picks, in characters. */
   template: 64,
   /** The `$schema` address of a document, in characters. */

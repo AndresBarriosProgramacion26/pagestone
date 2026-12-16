@@ -21,7 +21,7 @@ There are two layers:
 | --- | --- | --- |
 | `printedCells` | 25,000 | the cells of every table and pivot, and of the tables in text blocks, with their header and total rows |
 | `pages` | 120 | the pages of the PDF |
-| `images` | 20 | the image blocks of the report |
+| `images` | 20 | the image and SVG blocks of the report |
 | `diagrams` | 20 | the diagram blocks of the report |
 
 - **Printed cells.** Chromium's memory grows with the cells of the whole report, not of the largest
@@ -37,10 +37,10 @@ There are two layers:
   then prints at most one page past the limit, and the job fails. So a report of 2,000 pages costs
   no memory for printing its pages. Laying it out still costs memory, which the other limits
   bound.
-- **Images and diagrams.** These limits count the blocks that place an image or draw a diagram.
-  The report has no such block type yet, so today they count nothing. Each block type names in one
-  place what it counts, so a new type cannot leave the budget out, and the blocks are counted
-  before the first one renders.
+- **Images and diagrams.** These limits count the blocks that place an image or draw a diagram:
+  `image` and `svg` count as images. No block of a report draws a diagram yet. Each block type
+  names in one place what it counts, so a new type cannot leave the budget out, and the blocks
+  are counted before the first one renders.
 
 ## Where the defaults come from
 
@@ -67,7 +67,8 @@ The target is a small container with 1 GB of memory, where one job takes about 5
   the same memory, seen two ways, so their costs do not add up.
 
 For an image, the count alone does not bound the memory. Chromium decodes each image to four
-bytes per pixel, so a few large photos can take more than the slot.
+bytes per pixel, so a few large photos can take more than the slot. One picture at the
+[limit of 25 million pixels](../reference/blocks.md#image) took Chromium to about 0.6 GB.
 
 An operator with more memory raises the limits, for example on a separate instance for large
 reports.

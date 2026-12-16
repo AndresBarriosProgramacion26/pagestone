@@ -101,11 +101,11 @@ suite("inline content", () => {
     );
   });
 
-  test("is the one text without the text limit; a text block's content keeps it", () => {
-    const long = "x".repeat(LARGEST.text + 1);
-    const text = { type: "text", format: "markdown", content: long };
-    const found = errors(validateRequest(request(undefined, text)));
+  test("is the one text without a bound; a block's content keeps its own", () => {
+    const content = "x".repeat(LARGEST.blockContent + 1);
+    const found = errors(validateRequest(request(undefined, { type: "text", content })));
     assert.deepEqual(brief(found), ["/report/sections/0/blocks/0/content maxSize"]);
+    const long = "x".repeat(LARGEST.text + 1);
     const named = errors(validateRequest(request([{ name: long, format: "csv" }])));
     assert.deepEqual(brief(named), ["/data/0/name maxSize"]);
   });

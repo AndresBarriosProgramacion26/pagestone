@@ -83,3 +83,16 @@ h3.ps-heading {
 .ps-table .ps-pivot-total {
   font-weight: var(--ps-font-weight-bold);
 }
+
+/* a picture or drawing at its own size, never wider than its room nor taller than a page */
+.ps-image {
+  margin: 0 0 var(--ps-space-4);
+  break-inside: avoid;
+}
+.ps-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 100vh;
+  height: auto;
+  object-fit: contain;
+}

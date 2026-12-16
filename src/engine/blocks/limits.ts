@@ -15,7 +15,7 @@ export interface BlockLimits {
    * what a table prints, and an operator may set them apart (#30).
    */
   readonly tableRows: number;
-  /** The most UTF-8 bytes of HTML one block may make: 100,000 table rows make about 15 MiB. */
+  /** The most UTF-8 bytes of HTML one block may make: an image of `imageBytes` makes 13.4 MiB. */
   readonly outputBytes: number;
   /**
    * The most columns of values one pivot prints for the items of its column fields, beside its row
@@ -35,6 +35,16 @@ export interface BlockLimits {
    * before it builds the grid: as many as the print budget's `printedCells`.
    */
   readonly pivotCells: number;
+  /** The most bytes of one image, as the file it is: a photo for print is a few MiB. */
+  readonly imageBytes: number;
+  /**
+   * The most pixels of one image, width times height, read from its file's header before anything
+   * decodes it: Chromium holds four bytes per pixel, so 25 million pixels take 100 MB. A full A4
+   * page at 300 dpi has under 9 million.
+   */
+  readonly imagePixels: number;
+  /** The most UTF-8 bytes of one SVG drawing, which is parsed in Node.js before it is placed. */
+  readonly svgBytes: number;
 }
 
 export const BLOCK_LIMITS: BlockLimits = Object.freeze({
@@ -43,7 +53,13 @@ export const BLOCK_LIMITS: BlockLimits = Object.freeze({
   pivotValueColumns: 12,
   pivotRows: 25_000,
   pivotCells: 25_000,
+  imageBytes: 10 * 1024 * 1024,
+  imagePixels: 25_000_000,
+  svgBytes: 2 * 1024 * 1024,
 });
+
+/** The base64 characters of `bytes` bytes, padded: what a file of that size takes in JSON. */
+export const base64Length = (bytes: number) => Math.ceil(bytes / 3) * 4;
 
 /** Fails a block whose HTML, so far, is over the byte limit. */
 export function checkOutput(bytes: number, limits: BlockLimits): void {
@@ -65,6 +81,8 @@ export type BlockErrorCode =
   | "block-value"
   /** A format the block gives cannot be used, such as an unknown currency. */
   | "block-format"
+  /** An image or drawing is not what the block declares, or holds what a report does not take. */
+  | "block-image"
   /** The block is over one of BLOCK_LIMITS, or over a limit of pivotkit's. */
   | "block-too-large"
   /** A pivot's view has an issue pivotkit reports as an error (PivotViewError lists them). */

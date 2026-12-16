@@ -60,7 +60,25 @@ export interface PivotBlock {
   };
 }
 
-export type Block = HeadingBlock | TextBlock | KpiBlock | TableBlock | PivotBlock;
+/** An image block: a PNG or JPEG file as base64. */
+export interface ImageBlock {
+  type: "image";
+  mediaType: "image/png" | "image/jpeg";
+  content: string;
+  alt: string;
+  width?: number;
+}
+
+/** An SVG block: a drawing as SVG text. */
+export interface SvgBlock {
+  type: "svg";
+  content: string;
+  alt: string;
+  width?: number;
+}
+
+export type Block =
+  HeadingBlock | TextBlock | KpiBlock | TableBlock | PivotBlock | ImageBlock | SvgBlock;
 
 export interface Section {
   title?: string;

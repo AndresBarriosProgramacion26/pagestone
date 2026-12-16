@@ -176,7 +176,7 @@ do about it:
     "schemaPath": "report-1.json#/properties/sections/items/properties/blocks/items/properties/type/enum",
     "code": "enum",
     "message": "Is not one of the allowed values.",
-    "hint": "Use one of: heading, text, kpi, table, pivot."
+    "hint": "Use one of: heading, text, kpi, table, pivot, image, svg."
   }
 ]
 ```
@@ -235,7 +235,8 @@ also applies inside `$extensions`, whose content the schemas leave open:
 
 - at most 202 fields in an object
 - at most 1000 items in a list
-- at most 524288 UTF-16 units in a text, except a data set's `content`
+- at most 524288 UTF-16 units in a text, except a data set's `content`, and a block's `content`
+  with up to 27962032, twice the base64 of the largest image
 - at most 64 characters in a field name
 
 A larger part is refused with `maxSize` or `fieldName`. The `values` limit counts `$extensions` too, so a design of
@@ -253,6 +254,8 @@ A larger part is refused with `maxSize` or `fieldName`. The `values` limit count
 | `sortKeys` | 10 | columns a table sorts by |
 | `title` | 500 | characters of a title, a heading, a label or a column name |
 | `text` | 262144 | characters of one text block; the [text page](../concepts/text.md) limits its bytes |
+| `image` | 13981016 | characters of an image block's base64, which decodes to the image limit on the [blocks page](blocks.md#image) |
+| `svg` | 2097152 | characters of an SVG block; the [blocks page](blocks.md#svg-drawing) limits its bytes |
 | `languageTag` | 35 | characters of a language tag of the locale settings |
 | `timeZone` | 64 | characters of the time zone of the locale settings |
 | `template` | 64 | characters of a template's name |

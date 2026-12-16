@@ -1,13 +1,16 @@
-// The check of a diagram's SVG before it reaches a report, and the image it becomes. It runs in
-// Node.js on what the drawing page returned, so it holds even if that page was taken over: the page
-// runs Mermaid with JavaScript on, and its answer is untrusted like the source it came from.
+// The check of an SVG before it reaches a report, and the image it becomes: a diagram's, on what the
+// drawing page returned, and a caller's SVG block (blocks/image/). It runs in Node.js, so for a
+// diagram it holds even if the page was taken over: the page runs Mermaid with JavaScript on, and
+// its answer is untrusted like the source it came from.
 //
 // The SVG goes into the report as an <img> with a data: address, never inline. An image runs no
 // script, loads nothing and keeps its styles to itself, whatever the check below misses. The
-// check is a second layer, not complete filtering: it refuses what Mermaid never draws.
+// check is a second layer, not complete filtering: it refuses what a drawing in a report never
+// needs, and drawings that would take Chromium long to draw.
 import { JSDOM } from "jsdom";
 import { BODY_FACES, fontStylesheet } from "../fonts/embed.ts";
 import { DiagramError } from "./errors.ts";
+import { checkReferences } from "./svg-references.ts";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -19,6 +22,12 @@ const REFUSED_ELEMENTS = new Set([
   ...["script", "foreignObject", "a", "iframe", "object", "embed"],
   ...["set", "animate", "animateMotion", "animateTransform", "discard"],
 ]);
+
+/**
+ * A path in CSS, such as the `d` property: its vertices would escape what the check counts for
+ * markers (svg-references.ts), and a drawing writes its paths as attributes.
+ */
+const CSS_PATH = /\bpath\(/i;
 
 /**
  * CSS that could load something: a `url()` to anything but a fragment of the SVG itself, the other
@@ -44,8 +53,19 @@ const MOST_ALL_ATTRIBUTES = 100_000;
 const MOST_SIZE = 50_000;
 const MOST_AREA = 100_000_000;
 
+/** Why an SVG was refused, in the check's own words: never a part of the SVG. */
+export class SvgRefusal extends Error {
+  readonly reason: string;
+
+  constructor(reason: string) {
+    super(`refused: ${reason}`);
+    this.name = "SvgRefusal";
+    this.reason = reason;
+  }
+}
+
 const refuse = (reason: string) =>
-  new DiagramError("diagram-content", {}, { cause: new Error(`refused: ${reason}`) });
+  new DiagramError("diagram-content", {}, { cause: new SvgRefusal(reason) });
 
 /**
  * Counts elements and nesting in one pass over the text. In well-formed XML every `<` starts
@@ -96,6 +116,8 @@ function tagEnd(xml: string, at: number): { end: number; attributes: number } {
 function refusal(element: Element): string | undefined {
   if (element.namespaceURI !== SVG_NAMESPACE) return "an element outside SVG";
   if (REFUSED_ELEMENTS.has(element.localName)) return `<${element.localName}>`;
+  if (element.localName === "style" && CSS_PATH.test(element.textContent)) return "a path in CSS";
+  if (CSS_PATH.test(element.getAttribute("style") ?? "")) return "a path in CSS";
   if (element.localName === "style" && LOADS.test(element.textContent)) {
     return "a style that loads something";
   }
@@ -136,6 +158,7 @@ export function checkSvg(xml: string): CheckedSvg {
     const refused = refusal(element);
     if (refused !== undefined) throw refuse(refused);
   }
+  checkReferences(root, MOST_ELEMENTS, refuse);
   size(root);
   embedFonts(root);
   const title = root.querySelector(":scope > title")?.textContent ?? "";
@@ -182,8 +205,11 @@ const escapeAttribute = (text: string) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 
+/** The `data:` address of a checked SVG's text. */
+export const svgAddress = (xml: string) =>
+  `data:image/svg+xml;base64,${Buffer.from(xml, "utf8").toString("base64")}`;
+
 /** The <img> of a checked SVG, with its title as the alternative text. */
 export function svgImage(svg: CheckedSvg): string {
-  const source = `data:image/svg+xml;base64,${Buffer.from(svg.xml, "utf8").toString("base64")}`;
-  return `<img src="${source}" alt="${escapeAttribute(svg.title)}">`;
+  return `<img src="${svgAddress(svg.xml)}" alt="${escapeAttribute(svg.title)}">`;
 }

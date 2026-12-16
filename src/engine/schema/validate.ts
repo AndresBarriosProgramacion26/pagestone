@@ -45,6 +45,8 @@ function validator(file: SchemaFile): Validator {
 export const LARGEST = {
   list: Math.max(LIMITS.sections, LIMITS.blocks, LIMITS.fontNames, LIMITS.columns, LIMITS.dataSets),
   text: 2 * Math.max(LIMITS.text, LIMITS.address),
+  /** A block's `content`, which may be an image's base64 or a drawing. */
+  blockContent: 2 * Math.max(LIMITS.text, LIMITS.image, LIMITS.svg),
   // a group's tokens and groups, and its $type and $description
   fields: LIMITS.tokensPerGroup + 2,
   name: LIMITS.name,
@@ -56,6 +58,9 @@ export const LARGEST = {
  * `content`, such as a text block's, keep the text limit.
  */
 const DATA_CONTENT = /^\/data\/\d+\/content$/;
+
+/** Where a report holds a block's `content`, in a report or in a request's report. */
+const BLOCK_CONTENT = /^(?:\/report)?\/sections\/\d+\/blocks\/\d+\/content$/;
 
 /** A field name no schema has: with a control or formatting character, such as a line break. */
 const FOREIGN_NAME = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
@@ -75,8 +80,7 @@ function unreadable(document: unknown, file: SchemaFile): SchemaError | undefine
   for (let item = stack.pop(); item !== undefined; item = stack.pop()) {
     const [value, depth, path] = item;
     if (++count > LIMITS.values) return UNREADABLE.values;
-    const content = file === REQUEST_FILE && DATA_CONTENT.test(path);
-    const refused = unreadableValue(value, depth, content);
+    const refused = unreadableValue(value, depth, textBound(file, path));
     if (refused !== undefined) return { ...refused, path };
     if (typeof value !== "object" || value === null) continue;
     for (const [key, inner] of Object.entries(value)) {
@@ -90,11 +94,17 @@ function unreadable(document: unknown, file: SchemaFile): SchemaError | undefine
   return undefined;
 }
 
-/** Why one value cannot be checked, its contents aside; `content` is a data set's content. */
-function unreadableValue(value: unknown, depth: number, content: boolean): SchemaError | undefined {
+/** The longest text the pre-check lets through at `path`, in UTF-16 units. */
+function textBound(file: SchemaFile, path: string): number {
+  if (file === REQUEST_FILE && DATA_CONTENT.test(path)) return Number.POSITIVE_INFINITY;
+  return BLOCK_CONTENT.test(path) ? LARGEST.blockContent : LARGEST.text;
+}
+
+/** Why one value cannot be checked, its contents aside; `bound` is the longest text at its place. */
+function unreadableValue(value: unknown, depth: number, bound: number): SchemaError | undefined {
   if (typeof value === "string") {
     if (!value.isWellFormed()) return UNREADABLE.unicode;
-    return value.length > LARGEST.text && !content ? UNREADABLE.size : undefined;
+    return value.length > bound ? UNREADABLE.size : undefined;
   }
   if (typeof value === "number") return Number.isFinite(value) ? undefined : UNREADABLE.number;
   if (typeof value !== "object" || value === null) return undefined;
