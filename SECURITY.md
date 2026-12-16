@@ -1,0 +1,47 @@
+# Security policy
+
+## Scope
+
+These are in scope:
+
+- the npm package `pagestone`: its engine, command line, REST service and MCP server
+- the container image built from this repository
+
+Pagestone treats these as untrusted: the data, the Markdown and HTML text, the report schema, the
+design tokens and a caller's own template. Over REST and MCP, the callers and the AI model are
+untrusted too.
+
+Report a way to:
+
+- run code, or script in the print page, from any of them
+- make Pagestone read a file, or send a request to an address the operator did not configure
+- escape the template sandbox or its limits
+- put something dangerous into a PDF, such as a link outside `https`, `mailto` and in-document links
+- get another caller's job, result or token, or a result after it expired
+- leak a token or a secret into a PDF, a log line or an error
+- exhaust memory or CPU past the configured limits on parallel jobs, input size or render time
+
+A vulnerability in a dependency, such as Chromium, LiquidJS, ECharts or Mermaid, belongs to that
+project. Please report it here too if Pagestone ships an affected version.
+
+## Reporting a vulnerability
+
+Please report privately through GitHub's
+[Report a vulnerability](https://github.com/eizedev/pagestone/security/advisories/new)
+(Security tab, Advisories), not in a public issue. If you cannot use GitHub, email `oss@eize.dev`.
+
+Include the version, how you run it (npm or the container image), steps to reproduce and what you
+expected.
+
+## What happens next
+
+- The maintainer confirms that the report arrived and says whether it can be reproduced.
+- The fix is made in private and released.
+- After the fixed release, a GitHub security advisory and the changelog name the vulnerability,
+  with credit to you unless you prefer not.
+
+Until the fix is released, no issue, commit or pull request describes the vulnerability.
+
+## Supported versions
+
+Only the latest release is supported. Nothing is released yet; the first release is 0.1.0.

@@ -1,0 +1,106 @@
+# Contributing
+
+Thanks for helping.
+
+- Bug reports and concrete feature requests go into [issues](https://github.com/eizedev/pagestone/issues).
+- Questions and ideas go into [discussions](https://github.com/eizedev/pagestone/discussions).
+- Security reports go privately, see [SECURITY.md](SECURITY.md).
+- Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Before you start
+
+- Read [PRODUCT.md](PRODUCT.md). It says what Pagestone is and what a pull request delivers.
+- A new feature answers PRODUCT.md's five questions in its issue.
+- [AGENTS.md](AGENTS.md) holds the layout, the rules and where each fact lives. AI assistants read
+  it on their own.
+- Check the [decision records](docs/decisions/index.md). An accepted one is binding.
+
+## Set up
+
+Pagestone has no code yet; the TypeScript toolchain comes with
+[#3](https://github.com/eizedev/pagestone/issues/3) and needs Node.js 24 or later. For the docs
+you need [Vale](https://vale.sh/docs/install).
+
+## Make a change
+
+1. Fork the repository.
+2. Create a branch named after the change's Conventional Commits type: `feat/...`, `fix/...`,
+   `docs/...` and so on.
+3. Write the test first for a fix. Watch it fail, then fix the code.
+4. Run the checks below.
+5. Update the docs. A changelog entry is welcome (see below).
+6. Open a pull request.
+
+## Check your change
+
+Every change to Markdown:
+
+```bash
+vale $(git ls-files '*.md')
+```
+
+[`.vale.ini`](.vale.ini) sets the rules:
+
+- Vale's spelling check, with the project's vocabulary in `styles/config/vocabularies/Pagestone/`.
+  Accept a correctly spelt project term there; never add a typo to clear an alert.
+- The project's own style in `styles/Pagestone/`: British spelling (-ise by pattern, and a list of
+  common words such as colour, centre and labelled), no emojis, and a warning for a sentence over 35 words.
+
+The British rules are a net, not a full British dictionary. Add a word when a review finds one. Put
+CSS properties, token names and other code in backticks: Vale does not check code.
+
+The checks for code (lint, types, tests, growth guards) join this section with the pull requests
+that bring them, [#3](https://github.com/eizedev/pagestone/issues/3) and
+[#5](https://github.com/eizedev/pagestone/issues/5). Heavy checks (browser, container image) will run
+in CI only.
+
+## Tests
+
+- The [hard rules](AGENTS.md#hard-rules) on tests apply.
+- A test checks what people get: the PDF, the answer, the exit code. It checks values and types, not
+  the wording of a message.
+
+## Changelog and commits
+
+- Add an entry under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for a change people notice. It
+  is welcome, not required: if it is missing, the maintainer adds it before the merge. A break is
+  marked **Breaking**, with who is affected and what to do ([versioning](docs/versioning.md)).
+- Once your pull request is open, end your entry with it and your name, after any issue link:
+  `([#123](https://github.com/eizedev/pagestone/pull/123), thanks @you)`. If you leave it out, the
+  maintainer adds it.
+- Use [Conventional Commits](https://www.conventionalcommits.org/) with the area as scope where one
+  fits: `feat(engine): ...`, `fix(cli): ...`, `docs: ...`.
+
+## Pull request
+
+- Link the issue. Write `Fixes #n` in the description, not in commit messages.
+- A change to docs or code fills in the template's whole-change check: what you read whole, and how
+  you reshaped it instead of appending.
+- Say what you tested.
+- [AGENTS.md](AGENTS.md#reviews-and-merging) says which reviews a change gets and who merges it.
+
+## Dependencies
+
+- Check the licence of every library you add. It must be permissive and free for companies.
+- Check that it is maintained: its last release, whether its repository is archived, whether npm
+  marks it deprecated, and whether a successor is announced.
+- Pin it to an exact version ([AGENTS.md](AGENTS.md#hard-rules)).
+- It must work offline: nothing it does at run time may fetch from the internet.
+
+## Deprecate something
+
+[Versioning](docs/versioning.md#how-a-deprecation-works) says what a deprecation delivers. Add a
+test that uses the old form and checks the warning and the result.
+
+## Record a decision
+
+A lasting decision gets a record in `docs/decisions/`. Reversible choices with little impact do not.
+[0001](docs/decisions/0001-record-decisions.md) defines the format.
+
+1. Copy the layout of an existing record. Take the next free number and link the issue or pull
+   request the decision comes from.
+2. Write "reason not recorded" where no source gives the reason. Never guess one.
+3. Add the record to the [index](docs/decisions/index.md).
+
+When and how a record becomes `accepted` or `superseded` is in
+[0001](docs/decisions/0001-record-decisions.md).

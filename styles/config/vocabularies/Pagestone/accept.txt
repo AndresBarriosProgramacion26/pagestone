@@ -1,0 +1,15 @@
+Pagestone
+pivotkit
+ECharts
+Mermaid
+Chromium
+Kroki
+DTCG
+ZUGFeRD
+XRechnung
+OpenAPI
+Liquid(JS)?
+Dependabot
+Zensical
+(?i)(sanitis|rasteris|tokenis|anonymis|serialis)\w*
+eizedev
